@@ -339,13 +339,19 @@ $(document).ready(function(){
 	// Don't allow changing the theme when it's in the middle of changing
 	var isChangingTheme = false
 
-	var currentTheme = document.body.dataset.theme || localStorage.getItem('theme');
+	var currentTheme = document.body.dataset.themeAuto === '1'
+		? 'auto'
+		: (document.body.dataset.theme || localStorage.getItem('theme'));
 
 	updateMenuText(currentTheme)
 
+	// Label shows the theme the button will switch to next (light -> dark -> auto -> light)
 	function updateMenuText(newTheme) {
 		if ($('.js-dark-theme-toggle').length) {
-			$('.js-dark-theme-toggle').html('<i class="fal fa-adjust fa-fw"></i> ' + (newTheme == 'dark' ? EE.lang.light_theme : EE.lang.dark_theme));
+			var label = newTheme == 'dark'
+				? EE.lang.auto_theme
+				: (newTheme == 'auto' ? EE.lang.light_theme : EE.lang.dark_theme);
+			$('.js-dark-theme-toggle').html('<i class="fal fa-adjust fa-fw"></i> ' + label);
 		}
 	}
 
@@ -366,10 +372,17 @@ $(document).ready(function(){
 			document.documentElement.classList.remove('color-theme-in-transition')
 		}, 1000)
 
-		// Toggle the theme
-		var newTheme = document.body.dataset.theme == 'dark' ? 'light' : 'dark'
+		// Cycle the theme: light -> dark -> auto -> light
+		var isAuto = document.body.dataset.themeAuto === '1';
+		var newTheme = isAuto ? 'light' : (document.body.dataset.theme == 'dark' ? 'auto' : 'dark');
 
-		document.body.dataset.theme = newTheme;
+		if (newTheme === 'auto') {
+			document.body.dataset.themeAuto = '1';
+			document.body.dataset.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		} else {
+			delete document.body.dataset.themeAuto;
+			document.body.dataset.theme = newTheme;
+		}
 		localStorage.setItem('theme', newTheme);
 
 		updateMenuText(newTheme)

@@ -52,6 +52,9 @@ $lang = array(
 
     'contrast' => 'Contrast',
 
+    'auto' => 'Auto',
+    'auto_theme' => 'Auto Theme',
+
     'jump_menu_item' => 'Jump Menu',
 
     'jump_menu_input' => 'Jump To...',

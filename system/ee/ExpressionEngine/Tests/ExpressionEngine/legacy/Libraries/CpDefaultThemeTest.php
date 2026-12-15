@@ -116,6 +116,7 @@ class CpDefaultThemeTest extends TestCase
             'contrast' => ['contrast', 'contrast'],
             'snow' => ['snow', 'snow'],
             'pink' => ['pink', 'pink'],
+            'auto' => ['auto', 'auto'],
             'uppercase normalized' => ['DARK', 'dark'],
             'whitespace trimmed' => ['  Contrast  ', 'contrast'],
         ];
@@ -251,6 +252,48 @@ class CpDefaultThemeTest extends TestCase
         ]);
         $unsetBody = $this->extractBodyElement($unsetHtml);
         $this->assertFalse($unsetBody->hasAttribute('data-theme'));
+    }
+
+    public function testViewsRenderAutoThemeAndPrefersColorSchemeScript()
+    {
+        $this->setUpViewMocks();
+        $this->config->setItem('default_cp_theme', 'auto');
+
+        $views = [
+            '_shared/header' => [
+                'cp_page_title' => 'Dashboard',
+                'hide_sidebar' => true,
+                'hide_topbar' => true,
+            ],
+            '_templates/login' => [
+                'cp_page_title' => 'Log In',
+                'child_view' => '<form></form>',
+                'focus_field' => 'username',
+            ],
+            '_shared/iframe-modal' => [
+                'child_view' => '<div>Modal</div>',
+                'hide_topbar' => true,
+            ],
+        ];
+
+        foreach ($views as $viewName => $vars) {
+            $html = $this->renderView($viewName, $vars);
+            $body = $this->extractBodyElement($html);
+            $this->assertSame('auto', $body->getAttribute('data-theme'), $viewName);
+            $this->assertStringContainsString('prefers-color-scheme: dark', $html, $viewName);
+            $this->assertStringContainsString('dataset.themeAuto', $html, $viewName);
+        }
+    }
+
+    public function testJumpMenuAndLanguageIncludeAutoTheme()
+    {
+        $themesSource = file_get_contents(SYSPATH . 'ee/ExpressionEngine/Controller/Jumps/Themes.php');
+        $this->assertStringContainsString("'auto' => 'fa-adjust'", $themesSource);
+
+        $lang = [];
+        include SYSPATH . 'ee/language/english/cp_lang.php';
+        $this->assertSame('Auto', $lang['auto']);
+        $this->assertSame('Auto Theme', $lang['auto_theme']);
     }
 
     private function setUpViewMocks()

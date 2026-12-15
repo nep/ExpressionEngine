@@ -73,6 +73,56 @@ context('Jump Menu', () => {
 		page.get('secondary_results').find('.jump-menu__link--active').should('contain.text', 'slate');
 	});
 
+	it('switches to auto and resolves it from the OS color scheme', function() {
+		cy.window().then(win => {
+			win.localStorage.removeItem('theme');
+			cy.stub(win, 'matchMedia').callsFake(query => ({ matches: query === '(prefers-color-scheme: dark)' }));
+		});
+
+		page.get('primary_input').type('switch theme{enter}');
+		page.get('secondary_results').contains('.jump-menu__link', new RegExp('^\\s*auto\\s*$')).click();
+		cy.get('body').should('have.attr', 'data-theme-auto', '1');
+		cy.get('body').should('have.attr', 'data-theme', 'dark');
+		cy.window().its('localStorage').invoke('getItem', 'theme').should('eq', 'auto');
+		page.get('secondary_results').find('.jump-menu__link--active').should('have.length', 1).and('contain.text', 'auto');
+	});
+
+	it('cycles the account menu theme toggle light -> dark -> auto -> light', function() {
+		cy.window().then(win => win.localStorage.removeItem('theme'));
+		cy.reload();
+
+		cy.window().then(win => {
+			cy.stub(win, 'matchMedia').callsFake(query => ({ matches: query === '(prefers-color-scheme: dark)' }));
+		});
+
+		// Open the account menu only if it is closed, then click the theme toggle
+		const toggle = () => {
+			cy.get('.account-menu').then($menu => {
+				if (!$menu.is(':visible')) {
+					cy.get('.main-header__account-icon').click();
+				}
+			});
+			cy.get('.js-dark-theme-toggle').click();
+		};
+
+		toggle();
+		cy.get('body').should('have.attr', 'data-theme', 'dark');
+		cy.get('body').should('not.have.attr', 'data-theme-auto');
+
+		// The toggle ignores clicks for 1s while the theme transitions
+		cy.wait(1100);
+		toggle();
+		cy.get('body').should('have.attr', 'data-theme-auto', '1');
+		cy.get('body').should('have.attr', 'data-theme', 'dark');
+		cy.window().its('localStorage').invoke('getItem', 'theme').should('eq', 'auto');
+
+		cy.wait(1100);
+		toggle();
+		cy.get('body').should('have.attr', 'data-theme', 'light');
+		cy.get('body').should('not.have.attr', 'data-theme-auto');
+		cy.window().its('localStorage').invoke('getItem', 'theme').should('eq', 'light');
+	});
+
 	describe('entry edit jumps', function() {
 		beforeEach(function() {
 			page.get('primary_input').type('entr');

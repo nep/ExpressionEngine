@@ -21,6 +21,7 @@ class Cp
         'contrast',
         'snow',
         'pink',
+        'auto',
     );
 
     private $view;
@@ -159,6 +160,7 @@ class Cp
             'searching' => lang('searching'),
             'dark_theme' => lang('dark_theme'),
             'light_theme' => lang('light_theme'),
+            'auto_theme' => lang('auto_theme'),
             'slate_theme' => lang('slate_theme'),
             'snow_theme' => lang('snow_theme'),
             'contrast_theme' => lang('contrast_theme'),

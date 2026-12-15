@@ -18,10 +18,14 @@
 		<?php if (!isset($pro_class)): ?>
 		<script type="text/javascript">
 		var currentTheme = localStorage.getItem('theme');
+		var activeTheme = currentTheme || document.body.dataset.theme;
 
 		// Restore the currently selected theme
 		// This is at the top of the body to prevent the default theme from flashing
-		if (currentTheme) {
+		if (activeTheme === 'auto') {
+			document.body.dataset.themeAuto = '1';
+			document.body.dataset.theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		} else if (currentTheme) {
 			document.body.dataset.theme = currentTheme;
 		}
 		</script>

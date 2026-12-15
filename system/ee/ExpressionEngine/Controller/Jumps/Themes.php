@@ -19,6 +19,7 @@ class Themes extends Jumps
         'dark' => 'fa-moon',
         'slate' => 'fa-mountain-sun',
         'contrast' => 'fa-solid fa-circle-half-stroke',
+        'auto' => 'fa-adjust',
         // 'snow' => 'fa-snowflake',
     );
 

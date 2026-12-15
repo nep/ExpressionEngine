@@ -227,8 +227,15 @@ EE.cp.JumpMenu = {
 	handleClick: function(commandKey, link) {
 		// Check if we're changing the theme.
 		if (EE.cp.JumpMenuCommands[EE.cp.JumpMenu.currentFocus][commandKey].target.indexOf('theme/') !== -1) {
-			jumpContainer.document.body.dataset.theme = EE.cp.JumpMenuCommands[EE.cp.JumpMenu.currentFocus][commandKey].target.replace('theme/', '');
-			localStorage.setItem('theme', jumpContainer.document.body.dataset.theme);
+			var selectedTheme = EE.cp.JumpMenuCommands[EE.cp.JumpMenu.currentFocus][commandKey].target.replace('theme/', '');
+			if (selectedTheme === 'auto') {
+				jumpContainer.document.body.dataset.themeAuto = '1';
+				jumpContainer.document.body.dataset.theme = jumpContainer.matchMedia && jumpContainer.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			} else {
+				delete jumpContainer.document.body.dataset.themeAuto;
+				jumpContainer.document.body.dataset.theme = selectedTheme;
+			}
+			localStorage.setItem('theme', selectedTheme);
 			link.parentElement.querySelector('.jump-menu__link--active').classList.remove('jump-menu__link--active');
 			link.classList.add('jump-menu__link--active');
 		} else {
@@ -377,7 +384,7 @@ EE.cp.JumpMenu = {
 		results.innerHTML = '';
 		results.style.display = 'block';
 
-		const currentThemeTarget = 'theme/' + (jumpContainer.document.body.dataset.theme || 'light');
+		const currentThemeTarget = 'theme/' + (jumpContainer.document.body.dataset.themeAuto === '1' ? 'auto' : (jumpContainer.document.body.dataset.theme || 'light'));
 		let highlightedIndex = 0;
 		let displayedCommands = 0;
 
